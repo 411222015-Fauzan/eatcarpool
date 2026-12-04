@@ -1,9 +1,11 @@
+
 <?php
 
 use App\Http\Controllers\Admin\DriverController;
 use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VehicleBookingController;
+use App\Http\Controllers\SuperAdmin\UserController as SuperAdminUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,21 +13,38 @@ Route::get('/', function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [VehicleBookingController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [VehicleBookingController::class, 'dashboard'])
+        ->name('dashboard');
 
-    // Fitur Peminjaman Kendaraan (User Divisi & Semua Role)
+    // Fitur Peminjaman Kendaraan
     Route::get('/bookings/create', [VehicleBookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [VehicleBookingController::class, 'store'])->name('bookings.store');
     Route::get('/bookings/{booking}', [VehicleBookingController::class, 'show'])->name('bookings.show');
-    
-    // Endpoint AJAX/JSON untuk cek kendaraan tersedia saat tanggal diganti
-    Route::get('/api/available-vehicles', [VehicleBookingController::class, 'availableVehicles'])->name('api.available-vehicles');
 
-    // Fitur Khusus Role Tertinggi: Admin General Affairs (admin_ga)
-    Route::middleware(['role:admin_ga'])->prefix('admin')->name('admin.')->group(function () {
-        Route::resource('vehicles', VehicleController::class)->except(['show', 'create', 'edit']);
-        Route::resource('drivers', DriverController::class)->except(['show', 'create', 'edit']);
-    });
+    // AJAX cek kendaraan tersedia
+    Route::get('/api/available-vehicles', [VehicleBookingController::class, 'availableVehicles'])
+        ->name('api.available-vehicles');
+
+    // Khusus Admin GA
+    Route::middleware(['role:admin_ga'])
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::resource('vehicles', VehicleController::class)
+                ->except(['show', 'create', 'edit']);
+
+            Route::resource('drivers', DriverController::class)
+                ->except(['show', 'create', 'edit']);
+        });
+
+    // Khusus Super Admin
+    Route::middleware(['role:super_admin'])
+        ->prefix('admin/superadmin')
+        ->name('admin.superadmin.')
+        ->group(function () {
+            Route::resource('users', SuperAdminUserController::class)
+                ->except(['show']);
+        });
 
     // Profile Breeze
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

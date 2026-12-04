@@ -16,6 +16,13 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
+                    @role('super_admin')
+                    <x-nav-link :href="route('admin.superadmin.users.index')"
+                                :active="request()->routeIs('admin.superadmin.users.*')">
+                        {{ __('Manajemen Pengguna') }}
+                    </x-nav-link>
+                    @endrole
+
                     <x-nav-link :href="route('bookings.create')" :active="request()->routeIs('bookings.create')">
                         {{ __('Ajukan Peminjaman') }}
                     </x-nav-link>
@@ -83,6 +90,13 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @role('super_admin')
+            <x-responsive-nav-link :href="route('admin.superadmin.users.index')" :active="request()->routeIs('admin.superadmin.users.*')">
+                 {{ __('Manajemen Pengguna') }}
+            </x-responsive-nav-link>
+            @endrole
+
             <x-responsive-nav-link :href="route('bookings.create')" :active="request()->routeIs('bookings.create')">
                 {{ __('Ajukan Peminjaman') }}
             </x-responsive-nav-link>

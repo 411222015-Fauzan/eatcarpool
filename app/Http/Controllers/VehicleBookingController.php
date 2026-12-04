@@ -7,28 +7,66 @@ use App\Models\Vehicle;
 use App\Models\VehicleBooking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class VehicleBookingController extends Controller
 {
     public function dashboard()
     {
-        $user = Auth::user();
+    $user = Auth::user();
 
-        // Jika role user_divisi, hanya tampilkan pengajuan miliknya; role lain bisa melihat semua
-        $query = VehicleBooking::with(['user', 'vehicle', 'driver'])->latest();
-        if ($user->hasRole('user_divisi')) {
-            $query->where('user_id', $user->id);
-        }
+    // Dashboard khusus Super Admin
+    if ($user->hasRole('super_admin')) {
+        $totalUsers = User::count();
+        $totalVehicles = Vehicle::count();
+        $totalDrivers = Driver::count();
+        $totalBookings = VehicleBooking::count();
 
-        $bookings = $query->get();
+        $pendingBookings = VehicleBooking::whereIn('status', [
+            'menunggu_atasan',
+            'menunggu_manager',
+        ])->count();
 
-        // Ringkasan ketersediaan hari ini
-        $today = now()->toDateString();
-        $totalVehicles = Vehicle::where('status', 'tersedia')->count();
-        $availableToday = Vehicle::availableOnDate($today)->count();
-        $availableDrivers = Driver::where('status', 'tersedia')->count();
+        $recentBookings = VehicleBooking::with([
+            'user',
+            'vehicle',
+        ])->latest()->take(6)->get();
 
-        return view('dashboard', compact('bookings', 'totalVehicles', 'availableToday', 'availableDrivers'));
+        return view('superadmin.dashboard', compact(
+            'totalUsers',
+            'totalVehicles',
+            'totalDrivers',
+            'totalBookings',
+            'pendingBookings',
+            'recentBookings'
+        ));
+    }
+
+    // Dashboard pengguna biasa tetap seperti sebelumnya
+    $query = VehicleBooking::with([
+        'user',
+        'vehicle',
+        'driver',
+    ])->latest();
+
+    if ($user->hasRole('user_divisi')) {
+        $query->where('user_id', $user->id);
+    }
+
+    $bookings = $query->get();
+
+    $today = now()->toDateString();
+
+    $totalVehicles = Vehicle::where('status', 'tersedia')->count();
+    $availableToday = Vehicle::availableOnDate($today)->count();
+    $availableDrivers = Driver::where('status', 'tersedia')->count();
+
+    return view('dashboard', compact(
+        'bookings',
+        'totalVehicles',
+        'availableToday',
+        'availableDrivers'
+    ));
     }
 
     public function create(Request $request)
