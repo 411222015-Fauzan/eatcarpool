@@ -10,11 +10,18 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'nik', 'jabatan', 'dept_divisi', 'no_hp', 'email', 'password'])]
+#[Fillable([
+    'name',
+    'nik',
+    'jabatan',
+    'dept_divisi',
+    'no_hp',
+    'email',
+    'password'
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
     protected function casts(): array
@@ -28,5 +35,9 @@ class User extends Authenticatable
     public function bookings()
     {
         return $this->hasMany(VehicleBooking::class);
+    }
+    public function createdMaintenances()
+    {
+    return $this->hasMany(VehicleMaintenance::class, 'created_by');
     }
 }

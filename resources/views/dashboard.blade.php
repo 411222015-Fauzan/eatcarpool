@@ -48,6 +48,7 @@
                                 <th class="px-4 py-3 text-left">Tujuan</th>
                                 <th class="px-4 py-3 text-left">Supir</th>
                                 <th class="px-4 py-3 text-left">Status</th>
+                                <th class="px-4 py-3 text-left">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-800 dark:text-gray-200">
@@ -73,10 +74,35 @@
                                             {{ str_replace('_', ' ', strtoupper($item->status)) }}
                                         </span>
                                     </td>
+                                    <td class="px-4 py-3">
+                                    @if (
+                                        Auth::id() === $item->user_id &&
+                                        in_array($item->status, [
+                                            'menunggu_atasan',
+                                            'menunggu_manager',
+                                            'disetujui',
+                                        ])
+                                    )
+                                        <form action="{{ route('bookings.cancel', $item->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Apakah kamu yakin ingin membatalkan pengajuan ini?')">
+
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button type="submit"
+                                                class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-md">
+                                                Batalkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-gray-400 text-xs">-</span>
+                                    @endif
+                                </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">Belum ada data pengajuan peminjaman.</td>
+                                    <td colspan="8" class="px-4 py-6 text-center text-gray-500">Belum ada data pengajuan peminjaman.</td>
                                 </tr>
                             @endforelse
                         </tbody>
